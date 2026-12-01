@@ -1,0 +1,301 @@
+# =============================================================================
+# Central configuration. Every path, threshold and analytical switch used by
+# the numbered scripts is defined here and nowhere else. Each QC threshold is
+# justified (with citation) in METHODS.md under the same key name.
+#
+# Sections are added stage by stage; a missing section means that stage has
+# not been built yet.
+# =============================================================================
+
+paths:
+  # Large files (reference panels, summary statistics, intermediate tables).
+  # Keep this on the WSL Linux filesystem, NOT under /mnt/c: cross-filesystem
+  # I/O in WSL2 is several times slower and these files are multi-GB.
+  # "~" is expanded by the scripts.
+  data_root: "~/gwas_data"
+  reference_dir: "~/gwas_data/reference"   # Stage 1
+  raw_sumstats_dir: "~/gwas_data/raw"      # Stage 2
+  qc_dir: "~/gwas_data/qc"                 # Stage 3
+  meta_dir: "~/gwas_data/meta"             # Stage 4
+  # Small outputs that belong with the code (plots, QC reports, logs).
+  results_dir: "results"                   # relative to repo root; git-ignored
+
+compute:
+  threads: 6          # of 8 physical cores; leaves headroom for WSL/Windows
+  # Soft cap used by Python/R scripts when choosing chunk sizes. WSL2 gets
+  # 50% of host RAM by default; see README "WSL2 memory".
+  max_memory_gb: 20
+
+genome:
+  # Coordinate system that all studies are harmonised to. Decided at Stage 2
+  # (2026-11-17): GRCh37, because every validated Stage 1 reference is
+  # GRCh37; GRCh38 studies are lifted down. See METHODS.md section 3.
+  build: "GRCh37"
+
+# =============================================================================
+# Stage 1 -- reference data. See METHODS.md section 5.
+# Every file has an expected checksum. A download that does not match is
+# rejected, so a silently changed upstream file cannot enter the analysis.
+# =============================================================================
+reference:
+  population: "EUR"          # 1000G super-population used for allele frequencies
+  chromosomes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+
+  # Filters applied when building the allele-frequency reference from 1000G.
+  # (Analysis-level QC thresholds such as MAF and INFO filters come in Stage 3.)
+  af_reference:
+    variant_types: "snps,indels"   # drops structural variants (symbolic alleles like <CN0>)
+    drop_monomorphic_in_population: true   # EUR_AF of exactly 0 or 1 carries no AF information
+
+  # Expected properties of the downloaded files; checked by 01c_validate_reference.py.
+  expected:
+    hm3_n_snps: 1217311        # LDSC wiki tutorial log: "Read 1217311 SNPs for allele merge."
+    # The LDSC tutorial log reads 1,293,150 SNPs, from a version that still
+    # included the MHC. The circulating eur_w_ld_chr (Zenodo copy, and the
+    # IBG mirror's "6.*" files) has the MHC removed from chr6: 3,122 SNPs at
+    # chr6:25.0-34.0 Mb, verified against the mirror's 6_old.* files.
+    ldscore_n_snps: 1290028
+    hm3_min_frac_found_same_alleles: 0.95   # build check: HapMap3 SNPs at the same GRCh37 position, same alleles, in 1000G EUR
+    max_abs_af_diff_vs_easy2: 0.001   # our EUR AF vs Easy2's EUR AF (same source data; only rounding allowed)
+    min_frac_af_agree_vs_easy2: 0.999 # fraction of matched SNPs that must lie within that threshold
+
+  # Extended MHC region, GRCh37. Matches the region removed from the LD
+  # scores (25,006,710-33,999,991). Definitions in the literature vary
+  # (e.g. classical MHC ~28.5-33.4 Mb); see METHODS.md section 5.4.
+  mhc_grch37: {chr: 6, start: 25000000, end: 34000000}
+
+  sources:
+    # 1000 Genomes phase 3 (v5c), all 2,504 samples, sites only, GRCh37.
+    # Checksums from the EBI FTP index file vol1/ftp/current.tree.
+    kg_sites_vcf:
+      url: "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.wgs.phase3_shapeit2_mvncall_integrated_v5c.20130502.sites.vcf.gz"
+      file: "1kg_phase3/ALL.wgs.phase3_shapeit2_mvncall_integrated_v5c.20130502.sites.vcf.gz"
+      md5: "d9c22df30ea810d5c7d98391e482d1a3"
+    kg_sites_vcf_tbi:
+      url: "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/ALL.wgs.phase3_shapeit2_mvncall_integrated_v5c.20130502.sites.vcf.gz.tbi"
+      file: "1kg_phase3/ALL.wgs.phase3_shapeit2_mvncall_integrated_v5c.20130502.sites.vcf.gz.tbi"
+      md5: "e4cf69a34e42d0f36bb6606bb1a538c5"
+    # Easy2/EasyQC's own 1000G phase 3 v5 EUR frequency file. Used to
+    # cross-validate our build (indels in it are coded I/D, so we do not use
+    # it for allele matching). No checksum is published; sha256 is pinned on
+    # first download (see 01a_download_reference.py).
+    easy2_eur_afref:
+      url: "https://homepages.uni-regensburg.de/~wit59712/easyqc/1000g_p3v5/1000GP_p3v5_legends_rbind.noDup.noMono.noCnv.noCnAll.afref.EUR.txt.gz"
+      file: "easy2/1000GP_p3v5_legends_rbind.noDup.noMono.noCnv.noCnAll.afref.EUR.txt.gz"
+      sha256: "b2e60518ed6e1c47089b562ff87e739a53c9bae677a9f7d9f455e2e9fa398bce"   # pinned at first download, 2026-11-17
+    # LDSC HapMap3 SNP list and European LD scores. The original Broad URLs
+    # (data.broadinstitute.org/alkesgroup/LDSCORE/) return 404 (checked
+    # 2026-11-17). These Zenodo records are copies re-compressed from bz2 to
+    # gzip (O. Pain, 2023); their contents are verified by SNP count and
+    # against an independent mirror.
+    hm3_snplist:
+      url: "https://zenodo.org/records/7773502/files/w_hm3.snplist.gz?download=1"
+      file: "ldsc/w_hm3.snplist.gz"
+      md5: "153ecc2bcfa740afafe656e6a384d769"
+    eur_w_ld_chr:
+      url: "https://zenodo.org/records/8182036/files/eur_w_ld_chr.tar.gz?download=1"
+      file: "ldsc/eur_w_ld_chr.tar.gz"
+      md5: "e2f16343c4cfaa76caa7d0c03d26b489"
+    # UCSC liftOver chain files, in case a study is on the other build.
+    # Checksums from UCSC's md5sum.txt in the same directories.
+    chain_hg38_to_hg19:
+      url: "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/hg38ToHg19.over.chain.gz"
+      file: "liftover/hg38ToHg19.over.chain.gz"
+      md5: "ff3031d93792f4cbb86af44055efd903"
+    chain_hg19_to_hg38:
+      url: "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz"
+      file: "liftover/hg19ToHg38.over.chain.gz"
+      md5: "35887f73fe5e2231656504d1f6430900"
+
+  # Independent copy of eur_w_ld_chr (Colorado IBG workshop 2023), used only
+  # to cross-check the Zenodo copy file by file. Its README notes that its
+  # chr6 files have HLA removed, with the originals kept as 6_old.*.
+  ldscore_crosscheck_mirror: "https://ibg.colorado.edu/cdrom2023/session/Day-3d%20LD%20Score%20heritability%20+%20Genetic%20Correlation,%20Andrew%20Grotzinger/LDSC_Practical_2023/EUR/eur_w_ld_chr"
+
+# =============================================================================
+# Stage 2 -- input studies and the published result used as the known answer.
+# Availability was verified on 2026-11-17; see docs/stage2_data_availability.md.
+# Checksums: FinnGen = Google Cloud Storage md5 (base64 converted to hex);
+# Pan-UKBB = md5_hex from the Pan-UKBB phenotype manifest.
+# Each study must be an independent sample (one file per cohort).
+# =============================================================================
+studies:
+  FINNGEN_R12:
+    label: "FinnGen R12, M13_ANKYLOSPON"
+    cohort: "FinnGen"
+    ancestry: "FIN"
+    build: "GRCh38"
+    n_cases: 3838
+    n_controls: 353224
+    sources:
+      sumstats:
+        url: "https://storage.googleapis.com/finngen-public-data-r12/summary_stats/release/finngen_R12_M13_ANKYLOSPON.gz"
+        file: "finngen_r12/finngen_R12_M13_ANKYLOSPON.gz"
+        md5: "eed0bdc572ec59c55945f99ab43d5d26"
+      tabix:
+        url: "https://storage.googleapis.com/finngen-public-data-r12/summary_stats/release/finngen_R12_M13_ANKYLOSPON.gz.tbi"
+        file: "finngen_r12/finngen_R12_M13_ANKYLOSPON.gz.tbi"
+        md5: "daa901317e768583c944826277e3f76f"
+    # The released file has no INFO and is NOT INFO-filtered: a random sample
+    # (scripts/tools/check_finngen_info_filter.py) found 5.2% of released
+    # variants with INFO < 0.6 (min 0.017). INFO comes from FinnGen's variant
+    # annotation file, downloaded once, reduced to the columns below by
+    # 02b_extract_finngen_info.py, then deleted.
+    info_annotation:
+      url: "https://storage.googleapis.com/finngen-public-data-r12/annotations/finnge_R12_annotated_variants_v1.gz"
+      file: "finngen_r12/finnge_R12_annotated_variants_v1.gz"
+      md5: "ea0736347bb00bbff62757e59b8cba8f"     # GCS md5Hash (base64 -> hex)
+      keep_columns: ["chr", "pos", "ref", "alt", "INFO", "rsid", "b37_coord"]
+      output: "finngen_r12/finngen_R12_variant_info.tsv.gz"
+      delete_source_after_extract: true
+  PANUKBB_715_2:
+    label: "Pan-UKBB phecode 715.2 (EUR)"
+    cohort: "UK Biobank"
+    ancestry: "EUR"
+    build: "GRCh37"
+    n_cases: 495
+    n_controls: 371238
+    sources:
+      sumstats:
+        url: "https://pan-ukb-us-east-1.s3.amazonaws.com/sumstats_flat_files/phecode-715.2-both_sexes.tsv.bgz"
+        file: "panukbb/phecode-715.2-both_sexes.tsv.bgz"
+        md5: "425569d609063a09a598edf2625dea2e"
+      tabix:
+        url: "https://pan-ukb-us-east-1.s3.amazonaws.com/sumstats_flat_files_tabix/phecode-715.2-both_sexes.tsv.bgz.tbi"
+        file: "panukbb/phecode-715.2-both_sexes.tsv.bgz.tbi"
+        md5: "2cf36b9a7c0182fd3ab544c26c766920"
+
+# FinnGen's published inverse-variance meta-analysis of exactly the two
+# studies above (GRCh38; contains each study's beta/SE plus the meta result).
+known_answer:
+  FINNGEN_R12_UKBB_META:
+    label: "FinnGen R12 + UKBB meta-analysis, M13_ANKYLOSPON"
+    build: "GRCh38"
+    readme: "https://storage.googleapis.com/finngen-public-data-r12/meta_analysis/mvp_ukbb/README"
+    sources:
+      sumstats:
+        url: "https://storage.googleapis.com/finngen-public-data-r12/meta_analysis/ukbb/summary_stats/finngen_R12_M13_ANKYLOSPON_meta_out.tsv.gz"
+        file: "known_answer/finngen_R12_M13_ANKYLOSPON_meta_out.tsv.gz"
+        md5: "7b739230a02fa9af7bcd9ac11b336b40"
+      tabix:
+        url: "https://storage.googleapis.com/finngen-public-data-r12/meta_analysis/ukbb/summary_stats/finngen_R12_M13_ANKYLOSPON_meta_out.tsv.gz.tbi"
+        file: "known_answer/finngen_R12_M13_ANKYLOSPON_meta_out.tsv.gz.tbi"
+        md5: "966ac5ef5adc963d1ab4416266e2c5b7"
+
+# =============================================================================
+# Stage 3 -- per-study QC. Every threshold is justified in METHODS.md
+# section 7 under the same key name. Decisions marked (user, 2026-11-17)
+# were chosen between published conventions.
+# =============================================================================
+qc:
+  # --- Pre-processing (03a) ---
+  chromosomes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+  liftover:
+    chain_key: "chain_hg38_to_hg19"   # reference.sources key (UCSC chain)
+    min_match: 0.95                   # UCSC liftOver default (-minMatch)
+
+  # --- Sanity checks (Winkler et al. 2014, file-level QC template) ---
+  max_abs_beta: 10        # |BETA| >= 10 on the log-odds scale is implausible
+  max_se: 10              # SE >= 10 means essentially no information
+
+  # --- Variant filters ---
+  min_mac: 7              # drop minor allele count <= 6 (Winkler template)
+  min_info: 0.6           # imputation INFO; FinnGen's own meta-analysis threshold.
+                          # Pan-UKBB is already INFO > 0.8 upstream (INFO column NA).
+  min_maf: 0.01           # (user, 2026-11-17) common-variant analysis
+
+  # --- Harmonisation against the 1000G EUR reference ---
+  require_in_reference: true       # variants absent from 1000G EUR cannot be allele/AF-checked
+  drop_multiallelic: true          # >1 variant at the position in the study OR the reference
+  palindromic_max_ref_maf: 0.4     # (user, 2026-11-17) drop A/T, C/G SNPs with ref MAF > 0.4
+  af_outlier_max_abs_diff: 0.2     # (user, 2026-11-17) |EAF - ref AF| > 0.2 removed, all studies
+                                   # (0.2 = Easy2 AFCHECK default numLimOutlier)
+
+  # --- Per-study input adapters: map each raw format onto standard columns ---
+  # Effect allele = ALT in both studies (FinnGen README; Pan-UKBB docs).
+  adapters:
+    FINNGEN_R12:
+      chrom: "#chrom"
+      pos: "pos"
+      ref: "ref"
+      alt: "alt"
+      beta: "beta"
+      se: "sebeta"
+      p: "pval"
+      mlog10p: "mlogp"
+      eaf: "af_alt"
+      info_from_annotation: true      # studies.FINNGEN_R12.info_annotation
+      liftover: true                  # GRCh38 -> GRCh37
+    PANUKBB_715_2:
+      chrom: "chr"
+      pos: "pos"
+      ref: "ref"
+      alt: "alt"
+      beta: "beta_EUR"
+      se: "se_EUR"
+      mlog10p: "neglog10_pval_EUR"    # P = 10^-mlog10p (no P column)
+      eaf_cases: "af_cases_EUR"       # EAF = case/control-weighted average
+      eaf_controls: "af_controls_EUR"
+      low_confidence: "low_confidence_EUR"   # Pan-UKBB flag: minor allele count < 20
+      liftover: false
+
+  # --- Inflation statistics (03c) ---
+  ldsc:
+    exclude_mhc: true                 # LD scores already exclude it (METHODS 5.3)
+
+# =============================================================================
+# Stage 4 -- meta-analysis and comparison. See METHODS.md section 8.
+# =============================================================================
+meta:
+  scheme: "STDERR"                 # fixed-effect inverse-variance weighting (METHODS 2.2)
+  # Genomic control (user, 2026-11-17): primary run uncorrected, like the
+  # known answer; sensitivity run inflates each study's SE by
+  # sqrt(LDSC intercept) when the intercept is > 1 (from results/qc/03_qc_summary.json).
+  runs:
+    primary: {gc: "off"}
+    ldsc_intercept_corrected: {gc: "ldsc_intercept"}
+  p_genome_wide: 5.0e-8
+  # Locus definition (user, 2026-11-17): distance windows. Take the most
+  # significant remaining variant, assign everything within +/- window to its
+  # locus, repeat; the extended MHC (reference.mhc_grch37) is always one locus.
+  locus_window_bp: 500000
+  plots:
+    thin_above_p: 1.0e-3           # Manhattan/QQ: plot every variant with P < this,
+    thin_keep_fraction: 0.05       # and a random 5% of the rest (seed below)
+    seed: 20261117
+    ymax_mlog10p: 60               # Manhattan y-axis cap; capped points drawn as triangles
+
+  known_answer_compare:
+    min_studies: 2                 # compare on rows with all_meta_N = 2 (both studies)
+
+  literature:
+    # GWAS Catalog curated associations (REST API v2), snapshot saved with results.
+    catalog_api: "https://www.ebi.ac.uk/gwas/rest/api/v2"
+    efo_trait: "ankylosing spondylitis"
+    p_max: 5.0e-8
+    # (user, 2026-11-17) independent studies only: drop any study whose cohort
+    # list includes a cohort that is also an input here (circular agreement).
+    exclude_cohorts: ["UKB", "UKBB", "UK Biobank", "FinnGen", "FINNGEN"]
+    # Keep only associations whose REPORTED trait is AS itself. The Catalog also
+    # tags AS on multi-trait analyses (cross-disease pleiotropy, SNP x SNP
+    # interaction, "pediatric autoimmune diseases", IBD extra-intestinal
+    # manifestations), which are not AS association results. Added after the
+    # first run showed one pleiotropy study contributing 227 of 365 hits (METHODS 8.5).
+    reported_trait_regex: "^ankylosing spondylitis( \\(phecode 715\\.2\\))?$"
+
+# =============================================================================
+# Follow-up -- known answer for the FinnGen-only loci (scripts/05b). FinnGen's
+# own SuSiE fine-mapping of the same endpoint (R12 public release; METHODS 8.8).
+# Small files (6 KB, 23 KB); md5 from the bucket's object metadata.
+# =============================================================================
+followup:
+  finemap:
+    sources:
+      cred_summary:
+        url: "https://storage.googleapis.com/finngen-public-data-r12/finemap/summary/finngen_R12_M13_ANKYLOSPON.SUSIE.cred.summary.tsv"
+        file: "finemap/finngen_R12_M13_ANKYLOSPON.SUSIE.cred.summary.tsv"
+        md5: "176f9a852fe50c12661083a88dc2e6fc"
+      snp_filter:
+        url: "https://storage.googleapis.com/finngen-public-data-r12/finemap/summary/finngen_R12_M13_ANKYLOSPON.SUSIE.snp.filter.tsv"
+        file: "finemap/finngen_R12_M13_ANKYLOSPON.SUSIE.snp.filter.tsv"
+        md5: "6bc805933b45c722b4ab264e967de6fa"

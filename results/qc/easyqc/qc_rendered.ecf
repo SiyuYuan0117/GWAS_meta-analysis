@@ -1,0 +1,97 @@
+#################################################################################################################
+## Per-study QC in Easy2 (EasyQC2), following the file-level QC template of
+## Winkler et al. 2014 (Nat Protoc 9:1192), adapted as documented in METHODS.md section 7.
+##
+## THIS IS A TEMPLATE. scripts/03b_run_easyqc.py fills every placeholder (name in braces) from
+## config/config.yaml (section `qc`) and writes the rendered script next to the
+## outputs, so the exact script that produced each result is kept.
+##
+## Input: one standardised file per study from scripts/03a_prepare_studies.py.
+## All studies go through the SAME rules in ONE run, so QC is uniform.
+#################################################################################################################
+
+DEFINE  --pathOut /home/siyuy/gwas_data/qc/easyqc
+        --strMissing NA
+        --strSeparator TAB
+        --acolIn MARKER;CHR;POS;EA;NEA;BETA;SE;P;MLOG10P;EAF;N;NEFF;INFO;LOW_CONF;N_AT_POS_STUDY
+        --acolInClasses character;integer;integer;character;character;numeric;numeric;numeric;numeric;numeric;numeric;numeric;numeric;integer;integer
+
+EASYIN --fileIn /home/siyuy/gwas_data/qc/prepared/FINNGEN_R12.prepared.tsv.gz --fileInShortName FINNGEN_R12
+EASYIN --fileIn /home/siyuy/gwas_data/qc/prepared/PANUKBB_715_2.prepared.tsv.gz --fileInShortName PANUKBB_715_2
+
+START EASYQC
+
+####################
+## 1. Sanity checks: missing or impossible values (Winkler template step 1)
+CLEAN --rcdClean is.na(EA)|is.na(NEA) --strCleanName numDrop_Missing_Alleles
+CLEAN --rcdClean is.na(BETA) --strCleanName numDrop_Missing_BETA
+CLEAN --rcdClean is.na(SE) --strCleanName numDrop_Missing_SE
+CLEAN --rcdClean is.na(P) --strCleanName numDrop_Missing_P
+CLEAN --rcdClean is.na(EAF) --strCleanName numDrop_Missing_EAF
+CLEAN --rcdClean P<0|P>1 --strCleanName numDrop_invalid_P
+CLEAN --rcdClean SE<=0|SE==Inf|SE>=10 --strCleanName numDrop_invalid_SE
+CLEAN --rcdClean abs(BETA)>=10 --strCleanName numDrop_invalid_BETA
+CLEAN --rcdClean EAF<0|EAF>1 --strCleanName numDrop_invalid_EAF
+
+####################
+## 2. Variant filters (Winkler template step 2): monomorphic, MAC, imputation quality, MAF
+CLEAN --rcdClean EAF==0|EAF==1 --strCleanName numDrop_Monomorph
+ADDCOL --rcdAddCol 2*pmin(EAF,1-EAF)*N --colOut MAC
+CLEAN --rcdClean MAC<7 --strCleanName numDrop_MAClt7
+CLEAN --rcdClean (!is.na(INFO))&(INFO<0.6) --strCleanName numDrop_LowINFO
+CLEAN --rcdClean pmin(EAF,1-EAF)<0.01 --strCleanName numDrop_LowMAF
+CLEAN --rcdClean LOW_CONF==1 --strCleanName numDrop_StudyLowConfidenceFlag
+
+####################
+## 3. Common variant identifier: cpaid = CHR:POS:A1_A2 with alleles in alphabetical
+##    order. EA/NEA are re-ordered to (A1,A2), and EAF and BETA are flipped
+##    accordingly. Every study and the reference share this orientation, which
+##    resolves allele flips (the same variant reported with swapped alleles).
+CREATECPAID --colInChr CHR --colInPos POS --colInEA EA --colInOA NEA --acolInFreq EAF --acolInBeta BETA
+
+####################
+## 4. Duplicates: the same variant (same cpaid) twice in one study. N is constant
+##    within each study, so "keep the larger N" (template) cannot choose; remove all copies.
+CLEANDUPLICATES --colInMarker cpaid --strMode removeall
+
+####################
+## 5. Alignment against the 1000 Genomes phase 3 EUR reference (by cpaid, i.e. by
+##    position AND allele pair). A study variant whose alleles differ from the
+##    reference's (including an uncorrected strand flip) finds no partner.
+MERGE   --colInMarker cpaid
+        --fileRef /home/siyuy/gwas_data/reference/1kg_p3_EUR_GRCh37.cpaid.tsv.gz
+            --acolIn cpaid;a1;a2;eaf;maf;palin;nallele
+            --acolInClasses character;character;character;numeric;numeric;integer;integer
+        --strRefSuffix .ref
+        --colRefMarker cpaid
+        --blnWriteNotInRef 0
+
+CLEAN --rcdClean is.na(eaf.ref) --strCleanName numDrop_NotInReference
+CLEAN --rcdClean (nallele.ref>1)|(N_AT_POS_STUDY>1) --strCleanName numDrop_MultiAllelicPosition
+CLEAN --rcdClean (palin.ref==1)&(maf.ref>0.4) --strCleanName numDrop_PalindromicAmbiguous
+
+####################
+## 6. Allele-frequency check (Winkler step 6): plot study EAF vs reference EAF, then
+##    remove outliers. A cloud along EAF = 1 - eaf.ref would indicate mislabelled alleles.
+AFCHECK --colInFreq EAF --colRefFreq eaf.ref --numLimOutlier 0.2 --blnPlotAll 1 --blnWriteOutlier 1
+CLEAN --rcdClean abs(EAF-eaf.ref)>0.2 --strCleanName numDrop_AFoutlier
+
+####################
+## 7. Write cleaned files (input to METAL and LDSC)
+GETCOLS --acolOut cpaid;MARKER;CHR;POS;EA;NEA;EAF;eaf.ref;BETA;SE;P;MLOG10P;N;NEFF;INFO;MAC
+WRITE   --strPrefix CLEANED. --strMissing NA --strMode gz
+
+####################
+## 8. Diagnostics (Winkler steps 8-11)
+## P vs Z: P recomputed from Z = BETA/SE must match the reported P (catches a
+## mislabelled SE column, SE on a different scale, or P from a different test).
+PZPLOT  --colBeta BETA --colSe SE --colPval P
+QQPLOT  --acolQQPlot P --numPvalOffset 0.05 --strMode subplot
+## lambda GC = median(chi2) / 0.4549 (reported, not applied: blnSuppressCorrection 1)
+GC      --colPval P --blnSuppressCorrection 1
+## Ingredients of the SE-N plot (drawn by 03c with its identity line)
+CALCULATE --rcdCalc max(NEFF,na.rm=T) --strCalcName NEFF_max
+CALCULATE --rcdCalc median(SE,na.rm=T) --strCalcName SE_median
+CALCULATE --rcdCalc median(1/sqrt(2*EAF*(1-EAF)),na.rm=T) --strCalcName c_trait_transf
+
+STOP EASYQC

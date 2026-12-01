@@ -1,0 +1,32 @@
+{
+  "catalog_hits_p_le_max_any_reported_trait": 373,
+  "catalog_hits_p_le_max": 107,
+  "independent_hits": 93,
+  "independent_hits_on_grch37": 93,
+  "independent_studies": [
+    "GCST000563",
+    "GCST001149",
+    "GCST001345",
+    "GCST005529",
+    "GCST007844",
+    "GCST90480502",
+    "GCST90651118",
+    "GCST90837460"
+  ],
+  "literature_loci": 50,
+  "literature_loci_found_in_ours": 5,
+  "literature_loci_bonferroni_threshold_mlog10p": 3.0,
+  "literature_loci_ours_best_p_below_bonferroni": 38,
+  "literature_loci_ours_best_p_below_1e-5": 15,
+  "literature_loci_no_variant_in_window": 0,
+  "calibration_random_windows": {
+    "null_windows": 1000,
+    "null_rate_best_p_below_bonferroni": 0.566,
+    "literature_rate": 0.76,
+    "binomial_p_literature_vs_null": 0.003526197798956762
+  },
+  "our_loci": 24,
+  "our_loci_in_literature": 5,
+  "our_replicated_loci": 6,
+  "our_replicated_loci_in_literature": 5
+}

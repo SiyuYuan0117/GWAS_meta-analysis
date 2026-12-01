@@ -1,0 +1,6 @@
+# Scripts are edited on Windows but run in WSL/Linux: CRLF line endings break
+# bash ("$'\r': command not found"). Force LF for all text files.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.gz  binary

@@ -1,0 +1,11 @@
+{
+  "run_utc": "2026-11-17T20:13:47Z",
+  "threshold": 0.6,
+  "slices": 40,
+  "n_annotated_sampled": 110679,
+  "n_annotated_below_threshold": 5739,
+  "n_sampled_in_released_sumstats": 110652,
+  "n_released_below_threshold": 5717,
+  "min_info_in_released": 0.01729534014989642,
+  "min_info_in_annotation": 0.01729534014989642
+}

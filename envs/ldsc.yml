@@ -1,0 +1,25 @@
+# Separate environment for LD Score regression (LDSC).
+#
+# Why separate: LDSC pins old numpy/pandas/scipy versions that cannot coexist
+# with the modern stack in envs/gwas-qc.yml.
+#
+# Which LDSC: the original implementation (github.com/bulik/ldsc) requires
+# Python 2.7. We use the Python 3 port maintained by NCI/CBIIT
+# (github.com/CBIIT/ldsc, branch ldsc39), which the original repository's
+# README links to as the Python 3 implementation. The source is checked
+# out at a pinned commit by scripts/00_setup_env.sh. See METHODS.md
+# section "Software" for the caveat about this choice.
+#
+# Package pins below mirror CBIIT's own environment3.yml (numpy 1.21.5,
+# pandas 1.3.3, scipy 1.7.3, bitarray 2), minus the web-server packages
+# (flask, requests) that are only used by the LDlink web service.
+name: ldsc
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.9
+  - bitarray=2
+  - numpy=1.21.5
+  - pandas=1.3.3
+  - scipy=1.7.3

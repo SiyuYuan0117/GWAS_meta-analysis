@@ -1,0 +1,33 @@
+# Built/cloned third-party software (recreated by scripts/00_setup_env.sh)
+tools/
+
+# Data and results are large and live outside the repo (config: data_root);
+# these patterns are a safety net in case someone points data_root inside it.
+data/
+# results/: ignore everything except small text reports a reviewer should
+# see (validation reports, summaries, input manifests).
+results/**
+!results/**/
+!results/**/*.md
+!results/**/*.json
+!results/**/*MANIFEST.tsv
+!results/**/*.png
+!results/**/*.ecf
+!results/**/*.rep
+!results/**/*.tsv
+!results/**/metal_*.txt
+*.gz
+*.bgz
+*.tbi
+*.parquet
+
+# Local editor / agent state
+.claude/
+.vscode/
+.Rhistory
+.RData
+__pycache__/
+*.pyc
+
+# Manuscript files (LaTeX source, PDFs) stay local and are not tracked.
+paper/

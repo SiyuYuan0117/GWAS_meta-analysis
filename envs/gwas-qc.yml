@@ -1,0 +1,57 @@
+# Main analysis environment: QC (Easy2/EasyQC2 in R), Python tooling, and
+# the toolchain used to compile METAL from source.
+#
+# Channel policy: conda-forge + bioconda only, with strict channel priority
+# (set by scripts/00_setup_env.sh). The Anaconda "defaults" channel is not
+# used, so the environment is free of Anaconda's commercial-licence terms.
+#
+# Versions are pinned at major.minor here; the exact solved environment
+# (every package and build) is written to envs/gwas-qc.lock.txt by the setup
+# script. Recreate bit-for-bit with:
+#   conda create -n gwas-qc --file envs/gwas-qc.lock.txt
+name: gwas-qc
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # ---- R and the dependencies of Easy2 (see Easy2 DESCRIPTION file) ----
+  - r-base=4.5.3       # exact: with only "4.5", `conda env update` re-solved
+                       # a fresh 4.5.3 env down to 4.5.2 (observed 2026-11-17)
+  - r-data.table=1.18
+  - r-cairo=1.7
+  - r-plotrix=3.8
+  - r-forestplot=3.2
+  - r-bigsnpr=1.12
+  - r-doparallel
+  - r-foreach
+  - r-remotes          # installs Easy2 from GitHub at a pinned commit
+  - r-yaml             # reads config/config.yaml from R
+  - r-optparse
+  - r-r.utils          # lets data.table::fread read .gz/.bgz directly
+
+  # ---- Python ----
+  - python=3.12
+  - pandas=2.2
+  - numpy=2.1
+  - scipy=1.14
+  - matplotlib=3.9
+  - pyarrow=17         # columnar I/O; much lower memory than CSV for large tables
+  - pyyaml=6
+
+  # ---- Command-line genetics tools ----
+  - htslib=1.21        # bgzip / tabix
+  - bcftools=1.21      # reading 1000 Genomes VCFs in Stage 1
+  - plink2             # allele-frequency computation from reference genotypes
+  - ucsc-liftover      # GRCh38 <-> GRCh37 coordinate conversion, if needed
+
+  # ---- Toolchain for compiling METAL (not packaged on bioconda) ----
+  - cmake=3.30         # NOT 4.x: METAL's CMakeLists requires >=3.1, which CMake 4 rejects
+  - make
+  - cxx-compiler
+  - zlib
+
+  # ---- Utilities ----
+  - curl
+  - wget
+  - pigz               # parallel gzip
+  - git

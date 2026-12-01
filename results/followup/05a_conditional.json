@@ -1,0 +1,27 @@
+{
+  "z_threshold": 5.451310437845478,
+  "finngen_mhc_max_abs_z": 75.12739801778044,
+  "undetectable_ld_bound": 7.512739801778044,
+  "hla_core_variant": "chr6_31386574_TA_T",
+  "chain_to_core": {
+    "reached core": 12,
+    "broken": 2
+  },
+  "verdicts": [
+    {
+      "chr": 6,
+      "verdict": "explained",
+      "n": 12
+    },
+    {
+      "chr": 6,
+      "verdict": "inconclusive",
+      "n": 2
+    },
+    {
+      "chr": 7,
+      "verdict": "explained",
+      "n": 4
+    }
+  ]
+}

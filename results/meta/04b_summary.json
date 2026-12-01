@@ -1,0 +1,24 @@
+{
+  "primary": {
+    "n_variants": 9936356,
+    "n_in_both_studies": 7625833,
+    "lambda_gc": 1.0694451031194334,
+    "lambda_gc_excl_mhc": 1.054955448752458,
+    "lambda_gc_both_studies_only": 1.079718099257963,
+    "n_genome_wide_variants": 31554,
+    "n_loci": 24,
+    "n_loci_single_study": 18,
+    "n_loci_het_p_lt_0.05": 2
+  },
+  "ldsc_intercept_corrected": {
+    "n_variants": 9936356,
+    "n_in_both_studies": 7625833,
+    "lambda_gc": 1.0304431714759852,
+    "lambda_gc_excl_mhc": 1.016346284271122,
+    "lambda_gc_both_studies_only": 1.0350411230672922,
+    "n_genome_wide_variants": 30772,
+    "n_loci": 23,
+    "n_loci_single_study": 17,
+    "n_loci_het_p_lt_0.05": 2
+  }
+}

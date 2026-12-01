@@ -1,0 +1,55 @@
+{
+  "finngen_cs_total": 24,
+  "finngen_good_cs": 19,
+  "finngen_regions": [
+    "chr1:199462619-202462619",
+    "chr1:23474050-26474050",
+    "chr1:65740275-68740275",
+    "chr2:60832070-63832070",
+    "chr5:95285200-98285200",
+    "chr6:20986966-23986966",
+    "chr6:34869517-40523508",
+    "chr7:2543142-8261936"
+  ],
+  "hla_core_grch38": "6:31386574",
+  "hla_core_in_finemapped_region": false,
+  "good_cs_lead_not_on_grch37": 0,
+  "good_cs_per_group": {
+    "MHC": 0,
+    "chr6 flank": 13,
+    "chr7p22": 1,
+    "replicated": 4
+  },
+  "loci_per_group": {
+    "chr6 flank": 14,
+    "replicated": 5,
+    "chr7p22": 4,
+    "MHC": 1
+  },
+  "chr6_flank_loci_outside_any_region": 4,
+  "chr6_flank_leads_in_a_cs": 1,
+  "chr6_flank_cs_position": [
+    {
+      "region": "chr6:20986966-23986966",
+      "width_kb": 3000,
+      "mhc_facing_edge": 23986966,
+      "n_good_cs": 7,
+      "max_dist_to_mhc_edge_kb": 328,
+      "median_dist_to_mhc_edge_kb": 51
+    },
+    {
+      "region": "chr6:34869517-40523508",
+      "width_kb": 5654,
+      "mhc_facing_edge": 34869517,
+      "n_good_cs": 6,
+      "max_dist_to_mhc_edge_kb": 1168,
+      "median_dist_to_mhc_edge_kb": 561
+    }
+  ],
+  "chr7p22_good_cs": [
+    "7:5397122:C:T(cs1,log10BF=61.1,size=1)"
+  ],
+  "good_cs_without_our_locus": [
+    "1:24974050:T:C (chr1:23474050-26474050 cs1; AL445471.2)"
+  ]
+}

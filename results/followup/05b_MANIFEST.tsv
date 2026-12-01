@@ -1,0 +1,3 @@
+key	file	url	bytes	md5	sha256	verified_against	downloaded_utc
+cred_summary	finemap/finngen_R12_M13_ANKYLOSPON.SUSIE.cred.summary.tsv	https://storage.googleapis.com/finngen-public-data-r12/finemap/summary/finngen_R12_M13_ANKYLOSPON.SUSIE.cred.summary.tsv	6090	176f9a852fe50c12661083a88dc2e6fc	7f530709a2086c46ccb7f525370d20ad156fd6379b56ccbeac12437ced3d6aaa	md5	2026-11-21T19:33:41Z
+snp_filter	finemap/finngen_R12_M13_ANKYLOSPON.SUSIE.snp.filter.tsv	https://storage.googleapis.com/finngen-public-data-r12/finemap/summary/finngen_R12_M13_ANKYLOSPON.SUSIE.snp.filter.tsv	23045	6bc805933b45c722b4ab264e967de6fa	b933c5a1bd1316ffa9c6fdd1061c62f3fb14d328498486ea799f6412210d8daf	md5	2026-11-21T19:33:41Z

@@ -1,0 +1,264 @@
+{
+  "output": "/home/siyuy/gwas_data/reference/1kg_p3_EUR_GRCh37.af.tsv.gz",
+  "population": "EUR",
+  "per_chrom": [
+    {
+      "chrom": 1,
+      "n_records": 6495984,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 4575552,
+      "n_kept": 1920432,
+      "n_snp": 1778105,
+      "n_indel": 142327,
+      "n_palindromic_snp": 264604,
+      "n_at_shared_position": 36125
+    },
+    {
+      "chrom": 2,
+      "n_records": 7112586,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 5056405,
+      "n_kept": 2056181,
+      "n_snp": 1905681,
+      "n_indel": 150500,
+      "n_palindromic_snp": 297216,
+      "n_at_shared_position": 39380
+    },
+    {
+      "chrom": 3,
+      "n_records": 5858380,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 4135174,
+      "n_kept": 1723206,
+      "n_snp": 1595468,
+      "n_indel": 127738,
+      "n_palindromic_snp": 248261,
+      "n_at_shared_position": 33426
+    },
+    {
+      "chrom": 4,
+      "n_records": 5759523,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 4037963,
+      "n_kept": 1721560,
+      "n_snp": 1591393,
+      "n_indel": 130167,
+      "n_palindromic_snp": 246969,
+      "n_at_shared_position": 34619
+    },
+    {
+      "chrom": 5,
+      "n_records": 5290017,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 3749901,
+      "n_kept": 1540116,
+      "n_snp": 1424291,
+      "n_indel": 115825,
+      "n_palindromic_snp": 218891,
+      "n_at_shared_position": 30502
+    },
+    {
+      "chrom": 6,
+      "n_records": 5047927,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 3497420,
+      "n_kept": 1550507,
+      "n_snp": 1431914,
+      "n_indel": 118593,
+      "n_palindromic_snp": 216057,
+      "n_at_shared_position": 31658
+    },
+    {
+      "chrom": 7,
+      "n_records": 4737764,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 3322840,
+      "n_kept": 1414924,
+      "n_snp": 1311479,
+      "n_indel": 103445,
+      "n_palindromic_snp": 203962,
+      "n_at_shared_position": 27297
+    },
+    {
+      "chrom": 8,
+      "n_records": 4619357,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 3284420,
+      "n_kept": 1334937,
+      "n_snp": 1245886,
+      "n_indel": 89051,
+      "n_palindromic_snp": 206266,
+      "n_at_shared_position": 26643
+    },
+    {
+      "chrom": 9,
+      "n_records": 3577121,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 2523508,
+      "n_kept": 1053613,
+      "n_snp": 978552,
+      "n_indel": 75061,
+      "n_palindromic_snp": 159386,
+      "n_at_shared_position": 20703
+    },
+    {
+      "chrom": 10,
+      "n_records": 4010620,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 2803885,
+      "n_kept": 1206735,
+      "n_snp": 1118021,
+      "n_indel": 88714,
+      "n_palindromic_snp": 167766,
+      "n_at_shared_position": 23745
+    },
+    {
+      "chrom": 11,
+      "n_records": 4064129,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 2872408,
+      "n_kept": 1191721,
+      "n_snp": 1106258,
+      "n_indel": 85463,
+      "n_palindromic_snp": 168685,
+      "n_at_shared_position": 23178
+    },
+    {
+      "chrom": 12,
+      "n_records": 3886141,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 2733217,
+      "n_kept": 1152924,
+      "n_snp": 1063203,
+      "n_indel": 89721,
+      "n_palindromic_snp": 158452,
+      "n_at_shared_position": 23418
+    },
+    {
+      "chrom": 13,
+      "n_records": 2870770,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 2008215,
+      "n_kept": 862555,
+      "n_snp": 794252,
+      "n_indel": 68303,
+      "n_palindromic_snp": 120435,
+      "n_at_shared_position": 16738
+    },
+    {
+      "chrom": 14,
+      "n_records": 2667334,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 1883435,
+      "n_kept": 783899,
+      "n_snp": 724336,
+      "n_indel": 59563,
+      "n_palindromic_snp": 110841,
+      "n_at_shared_position": 15599
+    },
+    {
+      "chrom": 15,
+      "n_records": 2435740,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 1727148,
+      "n_kept": 708592,
+      "n_snp": 655224,
+      "n_indel": 53368,
+      "n_palindromic_snp": 103461,
+      "n_at_shared_position": 13894
+    },
+    {
+      "chrom": 16,
+      "n_records": 2711883,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 1924722,
+      "n_kept": 787161,
+      "n_snp": 735211,
+      "n_indel": 51950,
+      "n_palindromic_snp": 126749,
+      "n_at_shared_position": 16412
+    },
+    {
+      "chrom": 17,
+      "n_records": 2340053,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 1650313,
+      "n_kept": 689740,
+      "n_snp": 635518,
+      "n_indel": 54222,
+      "n_palindromic_snp": 91009,
+      "n_at_shared_position": 13981
+    },
+    {
+      "chrom": 18,
+      "n_records": 2277401,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 1607769,
+      "n_kept": 669632,
+      "n_snp": 620593,
+      "n_indel": 49039,
+      "n_palindromic_snp": 92724,
+      "n_at_shared_position": 13005
+    },
+    {
+      "chrom": 19,
+      "n_records": 1841724,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 1281405,
+      "n_kept": 560319,
+      "n_snp": 516657,
+      "n_indel": 43662,
+      "n_palindromic_snp": 75083,
+      "n_at_shared_position": 12016
+    },
+    {
+      "chrom": 20,
+      "n_records": 1820909,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 1291942,
+      "n_kept": 528967,
+      "n_snp": 491748,
+      "n_indel": 37219,
+      "n_palindromic_snp": 70646,
+      "n_at_shared_position": 9908
+    },
+    {
+      "chrom": 21,
+      "n_records": 1111422,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 774891,
+      "n_kept": 336531,
+      "n_snp": 310299,
+      "n_indel": 26232,
+      "n_palindromic_snp": 46397,
+      "n_at_shared_position": 7459
+    },
+    {
+      "chrom": 22,
+      "n_records": 1109347,
+      "n_missing_af": 0,
+      "n_monomorphic_dropped": 772508,
+      "n_kept": 336839,
+      "n_snp": 311570,
+      "n_indel": 25269,
+      "n_palindromic_snp": 44573,
+      "n_at_shared_position": 7232
+    }
+  ],
+  "total": {
+    "n_records": 81646132,
+    "n_missing_af": 0,
+    "n_monomorphic_dropped": 57515041,
+    "n_kept": 24131091,
+    "n_snp": 22345659,
+    "n_indel": 1785432,
+    "n_palindromic_snp": 3438433,
+    "n_at_shared_position": 476938
+  },
+  "hm3_key": {
+    "path": "/home/siyuy/gwas_data/reference/ldsc/hm3_GRCh37_positions.tsv.gz",
+    "n_hm3": 1217311,
+    "n_ldscore": 1290028,
+    "n_with_position": 1184461
+  }
+}
